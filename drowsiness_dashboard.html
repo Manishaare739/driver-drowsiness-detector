@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Driver Safety System | Professional Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0a0e1a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #0a0e1a 0%, #0f1622 50%, #1a1f2e 100%);
+        }
+
+        .bg-animation::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.1) 0%, transparent 50%);
+            animation: pulse 10s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        /* Main Container */
+        .dashboard {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Header with Neon Glow */
+        .header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2), rgba(118, 75, 162, 0.2));
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 25px 35px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2ecc71;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; box-shadow: 0 0 5px #2ecc71; }
+            50% { opacity: 0.5; box-shadow: 0 0 15px #2ecc71; }
+        }
+
+        /* Stats Grid with Glassmorphism */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-card:hover::before {
+            left: 100%;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 10px 0;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .stat-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trend-up { color: #e74c3c; }
+        .trend-down { color: #2ecc71; }
+
+        /* Main Gauge Section */
+        .gauge-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .gauge-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+
+        .gauge-wrapper {
+            text-align: center;
+        }
+
+        .gauge {
+            width: 280px;
+            height: 280px;
+            position: relative;
+        }
+
+        .gauge-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-value .number {
+            font-size: 3rem;
+            font-weight: bold;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .status-badge {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Alert Timeline */
+        .alerts-section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .alerts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .alert-timeline {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .alert-item {
+            background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(231, 76, 60, 0.05));
+            border-left: 4px solid #e74c3c;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .alert-item:hover {
+            transform: translateX(5px);
+            background: rgba(231, 76, 60, 0.15);
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .alert-score {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            opacity: 0.6;
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .gauge-container {
+                flex-direction: column;
+            }
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(102,126,234,0.5);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <div class="dashboard">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <h1><i class="fas fa-brain"></i> AI Driver Safety System</h1>
+                    <p>Advanced Drowsiness Detection & Prevention</p>
+                </div>
+                <div class="connection-status">
+                    <div class="status-dot"></div>
+                    <span>Live Monitoring</span>
+                    <span id="lastUpdate">--:--:--</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+                <div class="stat-label">Session Duration</div>
+                <div class="stat-value" id="duration">0 min</div>
+                <div class="stat-trend"><i class="fas fa-chart-line"></i> Active Monitoring</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="stat-label">Drowsy Events</div>
+                <div class="stat-value" id="drowsyCount">0</div>
+                <div class="stat-trend"><i class="fas fa-arrow-up trend-up"></i> <span id="alertRate">0</span> per hour</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                <div class="stat-label">Eye Aspect Ratio</div>
+                <div class="stat-value" id="avgEAR">0.00</div>
+                <div class="stat-trend">Normal Range: 0.23 - 0.35</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fas fa-chart-simple"></i></div>
+                <div class="stat-label">Safety Score</div>
+                <div class="stat-value" id="safetyScore">100</div>
+                <div class="stat-trend"><i class="fas fa-shield-alt"></i> Excellent</div>
+            </div>
+        </div>
+
+        <!-- Gauge Section -->
+        <div class="gauge-section">
+            <div class="gauge-container">
+                <div class="gauge-wrapper">
+                    <div class="gauge">
+                        <canvas id="gaugeCanvas" width="280" height="280"></canvas>
+                        <div class="gauge-value">
+                            <div class="number" id="currentScore">0</div>
+                            <div style="font-size: 0.8rem;">Drowsiness %</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="gauge-wrapper">
+                    <div class="status-badge" id="statusBadge" style="background: #2ecc71; margin-bottom: 20px;">
+                        <i class="fas fa-check-circle"></i> SAFE - ALERT
+                    </div>
+                    <div id="recommendation" style="font-size: 1rem; margin-top: 20px; max-width: 300px;">
+                        <i class="fas fa-lightbulb"></i> Stay alert and focused
+                    </div>
+                    <div id="riskLevel" style="margin-top: 15px; font-size: 0.9rem;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-chart-line"></i> Drowsiness Score Timeline</h3>
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i class="fas fa-waveform"></i> Eye Aspect Ratio (EAR)</h3>
+                    <i class="fas fa-eye"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="earChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alert Timeline -->
+        <div class="alerts-section">
+            <div class="alerts-header">
+                <h3><i class="fas fa-bell"></i> Alert Timeline</h3>
+                <span id="alertCount" style="background: #e74c3c; padding: 5px 12px; border-radius: 20px;">0 Alerts</span>
+            </div>
+            <div id="alertTimeline" class="alert-timeline">
+                <div style="text-align: center; padding: 40px; opacity: 0.6;">
+                    <i class="fas fa-shield-alt" style="font-size: 3rem;"></i>
+                    <p>No alerts detected. Stay safe!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn btn-primary" onclick="refreshData()">
+                <i class="fas fa-sync-alt"></i> Refresh Data
+            </button>
+            <button class="btn btn-success" onclick="generateReport()">
+                <i class="fas fa-file-alt"></i> Generate Report
+            </button>
+            <button class="btn btn-warning" onclick="testAlert()">
+                <i class="fas fa-bell"></i> Test Alert
+            </button>
+            <button class="btn btn-danger" onclick="exportData()">
+                <i class="fas fa-download"></i> Export Data
+            </button>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 AI Driver Safety System | Real-time Monitoring | Powered by MediaPipe & AI</p>
+            <p>Emergency Contact: 23r21a0537@mlrit.ac.in | Last Check: <span id="footerTime">--</span></p>
+        </div>
+    </div>
+
+    <script>
+        let scoreChart, earChart, gaugeCtx;
+        let autoRefreshInterval;
+
+        function initCharts() {
+            // Score Chart
+            const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+            scoreChart = new Chart(scoreCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Drowsiness Score (%)',
+                        data: [],
+                        borderColor: '#e74c3c',
+                        backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#e74c3c',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Risk Threshold',
+                        data: [],
+                        borderColor: '#f39c12',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#fff', font: { size: 12 } } },
+                        tooltip: { mode: 'index', intersect: false }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 100,
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#fff' }
+                        },
+                        x: { 
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#fff' }
+                        }
+                    }
+                }
+            });
+
+            // EAR Chart
+            const earCtx = document.getElementById('earChart').getContext('2d');
+            earChart = new Chart(earCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Eye Aspect Ratio',
+                        data: [],
+                        borderColor: '#2ecc71',
+                        backgroundColor: 'rgba(46, 204, 113, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 4,
+                        pointHoverRadius: 8,
+                        pointBackgroundColor: '#2ecc71',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Drowsy Threshold',
+                        data: [],
+                        borderColor: '#e74c3c',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#fff', font: { size: 12 } } }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 0.5,
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#fff' }
+                        },
+                        x: { 
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#fff' }
+                        }
+                    }
+                }
+            });
+
+            gaugeCtx = document.getElementById('gaugeCanvas').getContext('2d');
+        }
+
+        function drawGauge(value) {
+            const ctx = gaugeCtx;
+            const width = 280, height = 280;
+            ctx.clearRect(0, 0, width, height);
+            
+            // Background
+            ctx.beginPath();
+            ctx.arc(140, 140, 120, 0, 2 * Math.PI);
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+            ctx.lineWidth = 25;
+            ctx.stroke();
+            
+            // Value arc
+            const angle = (value / 100) * 2 * Math.PI;
+            ctx.beginPath();
+            ctx.arc(140, 140, 120, -Math.PI/2, -Math.PI/2 + angle);
+            
+            let color = value < 30 ? '#2ecc71' : (value < 60 ? '#f39c12' : '#e74c3c');
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 25;
+            ctx.stroke();
+            
+            // Inner circle glow
+            ctx.beginPath();
+            ctx.arc(140, 140, 90, 0, 2 * Math.PI);
+            ctx.fillStyle = `rgba(0,0,0,0.5)`;
+            ctx.fill();
+            
+            document.getElementById('currentScore').textContent = Math.round(value);
+        }
+
+        async function refreshData() {
+            try {
+                const response = await fetch('http://localhost:5000/api/data');
+                const data = await response.json();
+                
+                // Update stats
+                document.getElementById('duration').textContent = data.stats.duration_minutes.toFixed(1) + ' min';
+                document.getElementById('drowsyCount').textContent = data.stats.drowsy_count;
+                document.getElementById('avgEAR').textContent = data.stats.avg_ear.toFixed(3);
+                
+                // Safety score calculation
+                let safetyScore = 100 - (data.stats.risk_percent || 0);
+                safetyScore = Math.max(0, Math.min(100, safetyScore));
+                document.getElementById('safetyScore').textContent = Math.round(safetyScore);
+                
+                // Alert rate
+                const alertRate = data.stats.drowsy_count / (data.stats.duration_minutes / 60) || 0;
+                document.getElementById('alertRate').textContent = alertRate.toFixed(1);
+                
+                // Update gauge and status
+                drawGauge(data.stats.current_score);
+                
+                const statusBadge = document.getElementById('statusBadge');
+                if (data.stats.current_score < 30) {
+                    statusBadge.innerHTML = '<i class="fas fa-check-circle"></i> SAFE - ALERT';
+                    statusBadge.style.background = '#2ecc71';
+                    document.getElementById('recommendation').innerHTML = '<i class="fas fa-lightbulb"></i> You\'re alert! Keep maintaining focus.';
+                } else if (data.stats.current_score < 60) {
+                    statusBadge.innerHTML = '<i class="fas fa-exclamation-triangle"></i> WARNING - DROWSY';
+                    statusBadge.style.background = '#f39c12';
+                    document.getElementById('recommendation').innerHTML = '<i class="fas fa-coffee"></i> Take a break! Get fresh air and stretch.';
+                } else {
+                    statusBadge.innerHTML = '<i class="fas fa-skull-crossbones"></i> CRITICAL - EMERGENCY';
+                    statusBadge.style.background = '#e74c3c';
+                    document.getElementById('recommendation').innerHTML = '<i class="fas fa-ambulance"></i> STOP DRIVING! Take immediate 20-min power nap!';
+                }
+                
+                document.getElementById('riskLevel').innerHTML = `<i class="fas fa-chart-line"></i> Risk Level: ${data.stats.risk_level}`;
+                
+                // Update charts
+                if (data.scores.length > 0) {
+                    const labels = data.timestamps.map((t, i) => i);
+                    const thresholds = new Array(data.scores.length).fill(60);
+                    
+                    scoreChart.data.labels = labels;
+                    scoreChart.data.datasets[0].data = data.scores;
+                    scoreChart.data.datasets[1] = {
+                        ...scoreChart.data.datasets[1],
+                        data: thresholds,
+                        label: 'Risk Threshold'
+                    };
+                    scoreChart.update();
+                    
+                    const earThresholds = new Array(data.ears.length).fill(0.23);
+                    earChart.data.labels = labels;
+                    earChart.data.datasets[0].data = data.ears;
+                    earChart.data.datasets[1] = {
+                        ...earChart.data.datasets[1],
+                        data: earThresholds,
+                        label: 'Drowsy Threshold'
+                    };
+                    earChart.update();
+                }
+                
+                // Update alert timeline
+                const timelineDiv = document.getElementById('alertTimeline');
+                document.getElementById('alertCount').textContent = data.alerts.length + ' Alerts';
+                
+                if (data.alerts.length === 0) {
+                    timelineDiv.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.6;"><i class="fas fa-shield-alt" style="font-size: 3rem;"></i><p>No alerts detected. Stay safe!</p></div>';
+                } else {
+                    timelineDiv.innerHTML = data.alerts.slice().reverse().map(alert => `
+                        <div class="alert-item">
+                            <div class="alert-time"><i class="far fa-clock"></i> ${alert.time}</div>
+                            <div class="alert-score"><i class="fas fa-chart-line"></i> Drowsiness Score: ${alert.score}%</div>
+                            <div><i class="fas fa-eye"></i> EAR: ${alert.ear}</div>
+                            <div><i class="fas fa-info-circle"></i> ${alert.details}</div>
+                        </div>
+                    `).join('');
+                }
+                
+                document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+                document.getElementById('footerTime').textContent = new Date().toLocaleString();
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('statusBadge').innerHTML = '<i class="fas fa-plug"></i> Server Disconnected';
+                document.getElementById('statusBadge').style.background = '#95a5a6';
+            }
+        }
+
+        function generateReport() {
+            window.open('http://localhost:5000/reports/latest_report.html', '_blank');
+        }
+
+        function testAlert() {
+            const timelineDiv = document.getElementById('alertTimeline');
+            const testAlert = {
+                time: new Date().toLocaleString(),
+                score: Math.floor(Math.random() * 100),
+                ear: (Math.random() * 0.2 + 0.15).toFixed(3),
+                details: 'Test Alert - System Check'
+            };
+            
+            const newAlert = document.createElement('div');
+            newAlert.className = 'alert-item';
+            newAlert.innerHTML = `
+                <div class="alert-time"><i class="far fa-clock"></i> ${testAlert.time}</div>
+                <div class="alert-score"><i class="fas fa-chart-line"></i> Drowsiness Score: ${testAlert.score}%</div>
+                <div><i class="fas fa-eye"></i> EAR: ${testAlert.ear}</div>
+                <div><i class="fas fa-info-circle"></i> Test Alert - System Check</div>
+            `;
+            
+            if (timelineDiv.firstChild && timelineDiv.firstChild.style.textAlign === 'center') {
+                timelineDiv.innerHTML = '';
+            }
+            timelineDiv.insertBefore(newAlert, timelineDiv.firstChild);
+            
+            // Update count
+            const currentCount = parseInt(document.getElementById('alertCount').textContent) || 0;
+            document.getElementById('alertCount').textContent = (currentCount + 1) + ' Alerts';
+        }
+
+        function exportData() {
+            window.open('http://localhost:5000/api/data', '_blank');
+        }
+
+        function startAutoRefresh() {
+            refreshData();
+            autoRefreshInterval = setInterval(refreshData, 3000);
+        }
+
+        // Initialize
+        initCharts();
+        startAutoRefresh();
+    </script>
+</body>
+</html>
